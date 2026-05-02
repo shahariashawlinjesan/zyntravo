@@ -1,0 +1,120 @@
+// 🚀 ZYNTRAVO X CORE ENGINE (SHARED SYSTEM)
+// This file connects all pages: landing, dashboard, tools, AI
+
+/* =========================
+   🔐 SIMPLE AUTH SYSTEM
+========================= */
+const Auth = {
+  register(email, password) {
+    let users = JSON.parse(localStorage.getItem('zx_users') || '[]');
+    users.push({ email, password });
+    localStorage.setItem('zx_users', JSON.stringify(users));
+    return true;
+  },
+
+  login(email, password) {
+    let users = JSON.parse(localStorage.getItem('zx_users') || '[]');
+    let user = users.find(u => u.email === email && u.password === password);
+
+    if (user) {
+      localStorage.setItem('zx_session', JSON.stringify(user));
+      return user;
+    }
+    return null;
+  },
+
+  logout() {
+    localStorage.removeItem('zx_session');
+  },
+
+  currentUser() {
+    return JSON.parse(localStorage.getItem('zx_session'));
+  }
+};
+
+/* =========================
+   🌐 SIMPLE ROUTER SYSTEM
+========================= */
+const Router = {
+  go(page) {
+    window.location.href = page;
+  },
+
+  protect() {
+    if (!Auth.currentUser()) {
+      window.location.href = 'landing.html';
+    }
+  }
+};
+
+/* =========================
+   🤖 AI ENGINE (SIMULATION)
+========================= */
+const AI = {
+  chat(message) {
+    message = message.toLowerCase();
+
+    if (message.includes('cv')) {
+      return 'Use CV Tool → Generate professional resume instantly.';
+    }
+
+    if (message.includes('money') || message.includes('income')) {
+      return 'Build SaaS + SEO + Tools system for scalable income.';
+    }
+
+    if (message.includes('build')) {
+      return 'Use modular architecture: tools + api + dashboard.';
+    }
+
+    return 'ZYNTRAVO AI: Processing advanced query...';
+  }
+};
+
+/* =========================
+   💾 STORAGE SYSTEM
+========================= */
+const DB = {
+  save(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+  },
+
+  get(key) {
+    return JSON.parse(localStorage.getItem(key) || 'null');
+  }
+};
+
+/* =========================
+   💳 PLAN SYSTEM
+========================= */
+const Plan = {
+  set(plan) {
+    localStorage.setItem('zx_plan', plan);
+  },
+
+  get() {
+    return localStorage.getItem('zx_plan') || 'free';
+  },
+
+  canUse(featureLevel) {
+    const p = this.get();
+
+    if (p === 'enterprise') return true;
+    if (p === 'pro' && featureLevel !== 'enterprise') return true;
+    if (p === 'basic' && featureLevel === 'basic') return true;
+
+    return false;
+  }
+};
+
+/* =========================
+   🚀 INIT SYSTEM
+========================= */
+window.ZX = {
+  Auth,
+  Router,
+  AI,
+  DB,
+  Plan
+};
+
+console.log('🚀 ZYNTRAVO X CORE SYSTEM LOADED');
